@@ -1,0 +1,3 @@
+# 課題の入力形式どおり CRLF のまま保存し、Git に改行を変換させない。
+*.in -text
+data/*.csv -text

@@ -1,0 +1,16 @@
+[package]
+name = "longest-ticket"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "DreamArts 2028 coding test: longest one-way ticket path"
+
+[dependencies]
+
+[[bin]]
+name = "longest-ticket"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
