@@ -2,14 +2,8 @@
 
 from dataclasses import dataclass
 
-import bit_dp
 import frontier
 from network import split_components
-
-# 駅数がこの値以下ならビットDPも選べる。
-BIT_DP_LIMIT = 20
-# 境目の駅がこの数以下ならフロンティア法が十分速い。
-NARROW_FRONTIER = 8
 
 
 @dataclass
@@ -41,11 +35,8 @@ def longest_route(network):
 
 
 def solve_component(station_count, edges):
-    """駅数と境目の駅数を見て、速い方の解法で解く。"""
-    plan = frontier.make_plan(station_count, edges)
-    if station_count <= BIT_DP_LIMIT and plan.slot_count > NARROW_FRONTIER:
-        return bit_dp.solve(station_count, edges)
-    length, used = frontier.solve(plan)
+    """つながっている駅のまとまりをフロンティア法で解き、距離と駅の並びを返す。"""
+    length, used = frontier.solve(frontier.make_plan(station_count, edges))
     return length, join_edges(edges, used)
 
 

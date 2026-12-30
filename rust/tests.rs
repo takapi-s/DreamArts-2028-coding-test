@@ -10,12 +10,6 @@ fn solve(input: &str) -> Route {
     longest_route(&parse_graph(input).unwrap()).unwrap()
 }
 
-fn solve_by_frontier(component: &Component) -> Candidate {
-    let n = component.stations.len();
-    let plan = frontier::make_plan(n, &component.edges);
-    frontier::solve(n, &component.edges, &plan).unwrap()
-}
-
 fn assert_close(actual: f64, expected: f64, context: &str) {
     assert!(
         (actual - expected).abs() < TOLERANCE,
@@ -216,9 +210,9 @@ fn real_network_of_shikoku() {
     assert_close(route.distance, 672.532, "");
 }
 
-/// ビットDP、フロンティア法、総当たりの3つで最長距離が一致する。
+/// フロンティア法と総当たりで最長距離が一致する。
 #[test]
-fn solvers_agree_with_brute_force_on_random_networks() {
+fn agrees_with_brute_force_on_random_networks() {
     let mut random = Random(0x2028);
     let mut cycles = 0;
     for _ in 0..3000 {
@@ -232,54 +226,47 @@ fn solvers_agree_with_brute_force_on_random_networks() {
             })
             .collect();
 
-        let graph = parse_graph(&to_input(&lines)).unwrap();
-        let route = longest_route(&graph).unwrap();
+        let route = solve(&to_input(&lines));
         assert_valid(&lines, &route);
         assert_close(route.distance, brute_force(&lines), &format!("{lines:?}"));
         cycles += usize::from(
             route.stations.len() > 3 && route.stations.first() == route.stations.last(),
         );
-
-        for component in &connected_components(&graph) {
-            let n = component.stations.len();
-            let expected = bit_dp::solve(n, &component.edges);
-            let actual = solve_by_frontier(component);
-            assert_close(actual.dist, expected.dist, &format!("{lines:?}"));
-        }
     }
     assert!(cycles > 100, "一周が最長になる例が少なすぎる: {cycles}");
 }
 
-/// 総当たりできない大きさでも、2つの解法の距離が一致し、経路も正しい。
-#[test]
-fn solvers_agree_on_medium_networks() {
-    let mut random = Random(0x1226);
-    for _ in 0..60 {
-        let stations = 10 + random.below(5);
-        let mut lines: Vec<Line> = (2..=stations)
-            .map(|v| (1 + random.below(v - 1), v, random.below(1000) as f64 / 8.0))
-            .collect();
-        for _ in 0..random.below(16) {
-            let a = 1 + random.below(stations);
-            let b = 1 + random.below(stations);
-            lines.push((a, b, random.below(1000) as f64 / 8.0));
+/// 9駅がすべて互いにつながる路線網に埋め込む経路。境目の駅が8を超える。
+const PLANTED: [u64; 9] = [1, 5, 9, 4, 8, 3, 7, 2, 6];
+
+fn complete_lines(planted: &[u64]) -> Vec<Line> {
+    let mut lines = Vec::new();
+    for a in 1..=9 {
+        for b in a + 1..=9 {
+            let long = planted
+                .windows(2)
+                .any(|pair| pair == [a, b] || pair == [b, a]);
+            lines.push((a, b, if long { 3.0 } else { 1.0 }));
         }
-        let graph = parse_graph(&to_input(&lines)).unwrap();
-        let component = &connected_components(&graph)[0];
-        let n = component.stations.len();
-        let expected = bit_dp::solve(n, &component.edges);
-        let actual = solve_by_frontier(component);
-        assert_close(actual.dist, expected.dist, &format!("{lines:?}"));
-        assert_valid(
-            &lines,
-            &Route {
-                distance: actual.dist,
-                stations: actual
-                    .nodes
-                    .iter()
-                    .map(|&v| graph.ids[component.stations[v]])
-                    .collect(),
-            },
-        );
     }
+    lines
+}
+
+#[test]
+fn round_trip_in_complete_network() {
+    let mut planted = PLANTED.to_vec();
+    planted.push(PLANTED[0]);
+    let lines = complete_lines(&planted);
+    let route = solve(&to_input(&lines));
+    assert_valid(&lines, &route);
+    assert_close(route.distance, 27.0, "");
+}
+
+#[test]
+fn open_path_in_dense_network() {
+    let mut lines = complete_lines(&PLANTED);
+    lines.retain(|&(a, b, _)| (a, b) != (1, 6));
+    let route = solve(&to_input(&lines));
+    assert_valid(&lines, &route);
+    assert_close(route.distance, 24.0, "");
 }

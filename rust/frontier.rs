@@ -34,16 +34,13 @@ enum Outcome<const N: usize> {
 }
 
 /// 路線の処理順と、必要な枠の数。
-pub(crate) struct Plan {
+struct Plan {
     steps: Vec<Step>,
-    pub(crate) slots: usize,
+    slots: usize,
 }
 
-pub(crate) fn solve(
-    n: usize,
-    edges: &[(usize, usize, f64)],
-    plan: &Plan,
-) -> Result<Candidate, String> {
+pub(crate) fn solve(n: usize, edges: &[(usize, usize, f64)]) -> Result<Candidate, String> {
+    let plan = make_plan(n, edges);
     let used = match plan.slots {
         0..=8 => run::<8>(&plan.steps),
         9..=16 => run::<16>(&plan.steps),
@@ -194,7 +191,7 @@ fn complete_if_alone<const N: usize>(state: &State<N>) -> Outcome<N> {
 }
 
 /// 路線の処理順と、駅に割り当てる枠を決める。
-pub(crate) fn make_plan(n: usize, edges: &[(usize, usize, f64)]) -> Plan {
+fn make_plan(n: usize, edges: &[(usize, usize, f64)]) -> Plan {
     let mut position = vec![0; n];
     for (i, v) in station_order(n, edges).into_iter().enumerate() {
         position[v] = i;

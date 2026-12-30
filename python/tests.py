@@ -6,10 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
-import bit_dp
-import frontier
-from network import InputError, parse_network, split_components
-from route import join_edges, longest_route
+from network import InputError, parse_network
+from route import longest_route
 
 PYTHON_ROOT = Path(__file__).resolve().parent
 ROOT = PYTHON_ROOT.parent
@@ -127,9 +125,35 @@ class LargeNetworks(RouteTestCase):
         self.assertAlmostEqual(route.length, 672.532)
 
 
+class DenseNetworks(RouteTestCase):
+    # 9駅がすべて互いにつながる路線網に、この並びの長い経路を埋め込む。
+    PLANTED = [1, 5, 9, 4, 8, 3, 7, 2, 6]
+
+    def complete_lines(self, planted):
+        long_pairs = {frozenset(pair) for pair in zip(planted, planted[1:])}
+        return [
+            (a, b, 3.0 if frozenset((a, b)) in long_pairs else 1.0)
+            for a in range(1, 10)
+            for b in range(a + 1, 10)
+        ]
+
+    def test_round_trip_in_complete_network(self):
+        planted = self.PLANTED + self.PLANTED[:1]
+        lines = self.complete_lines(planted)
+        route = solve(to_input(lines))
+        self.assert_valid(lines, route.length, route.stations)
+        self.assertAlmostEqual(route.length, 27.0)
+
+    def test_open_path_in_dense_network(self):
+        lines = [line for line in self.complete_lines(self.PLANTED) if line[:2] != (1, 6)]
+        route = solve(to_input(lines))
+        self.assert_valid(lines, route.length, route.stations)
+        self.assertAlmostEqual(route.length, 24.0)
+
+
 class RandomNetworks(RouteTestCase):
-    def test_solvers_agree_with_brute_force(self):
-        """ビットDP、フロンティア法、総当たりの3つで最長距離が一致する。"""
+    def test_agrees_with_brute_force(self):
+        """フロンティア法と総当たりで最長距離が一致する。"""
         numbers = random.Random(2028)
         round_trips = 0
         for _ in range(1500):
@@ -138,33 +162,11 @@ class RandomNetworks(RouteTestCase):
                 (numbers.randint(1, stations), numbers.randint(1, stations), numbers.randint(-16, 104) / 8)
                 for _ in range(numbers.randint(1, 13))
             ]
-            network = parse_network(to_input(lines))
-            route = longest_route(network)
+            route = solve(to_input(lines))
             self.assert_valid(lines, route.length, route.stations)
             self.assertAlmostEqual(route.length, brute_force(lines), msg=lines)
             round_trips += is_round_trip(route.stations) and len(route.stations) > 3
-            self.assert_solvers_agree(network, lines)
         self.assertGreater(round_trips, 50, "一周が最長になる例が少なすぎる")
-
-    def test_solvers_agree_on_medium_networks(self):
-        """総当たりできない大きさでも、2つの解法の距離が一致し、経路も正しい。"""
-        numbers = random.Random(1226)
-        for _ in range(40):
-            stations = numbers.randint(9, 12)
-            lines = [(numbers.randint(1, v - 1), v, numbers.randrange(1000) / 8) for v in range(2, stations + 1)]
-            for _ in range(numbers.randrange(14)):
-                a, b = numbers.sample(range(1, stations + 1), 2)
-                lines.append((a, b, numbers.randrange(1000) / 8))
-            self.assert_solvers_agree(parse_network(to_input(lines)), lines)
-
-    def assert_solvers_agree(self, network, lines):
-        for component in split_components(network):
-            count, edges = len(component.stations), component.edges
-            expected, by_bit_dp = bit_dp.solve(count, edges)
-            actual, used = frontier.solve(frontier.make_plan(count, edges))
-            self.assertAlmostEqual(actual, expected, msg=lines)
-            for length, stations in ((expected, by_bit_dp), (actual, join_edges(edges, used))):
-                self.assert_valid(lines, length, [network.ids[component.stations[s]] for s in stations])
 
 
 class CommandLine(unittest.TestCase):
