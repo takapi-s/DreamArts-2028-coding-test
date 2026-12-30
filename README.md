@@ -68,24 +68,19 @@ flowchart TD
     readInput["標準入力を読む"] --> buildGraph["無向グラフを作る(同じ2駅間の路線は長い順に2本まで残す)"]
     buildGraph --> splitComp["つながっている駅ごとに分ける"]
     splitComp --> edgeOrder["境目の駅が少なくなる順に路線を並べる"]
-    edgeOrder --> sizeCheck{"駅数が20以下で、境目の駅が8を超えるか"}
-    sizeCheck -->|"はい"| bitDp["ビットDP: 通った駅の集合と現在の駅ごとに最長距離を記録"]
-    sizeCheck -->|"いいえ"| frontierDp["フロンティア法: 路線を1本ずつ、使う場合と使わない場合に分ける"]
+    edgeOrder --> frontierDp["フロンティア法: 路線を1本ずつ、使う場合と使わない場合に分ける"]
     frontierDp --> mergeState["境目の駅の状態が同じものは最長の1つだけ残す"]
     mergeState --> moreEdges{"未処理の路線があるか"}
     moreEdges -->|"はい"| frontierDp
-    moreEdges -->|"いいえ"| candidates["一本道と一周の両方から最長を選ぶ"]
-    bitDp --> candidates
-    candidates --> pickBest["全体で最長の経路を選び、駅の並びを復元"]
+    moreEdges -->|"いいえ"| pickBest["一本道と一周を含む候補から最長の経路を選び、駅の並びを復元"]
     pickBest --> writeOutput["駅IDをCRLF区切りで出力(一周なら出発駅を最後にも出力)"]
 ```
 
-最長経路問題はNP困難で、どんな入力でも速く解ける方法は知られていません。そこで、性質の違う2つの厳密解法を使い分けます。
+最長経路問題はNP困難で、どんな入力でも速く解ける方法は知られていません。そこで、鉄道網のようにまばらな路線網に向いた厳密解法である**フロンティア法** ([python/frontier.py](python/frontier.py)、[rust/frontier.rs](rust/frontier.rs)) を使います。
 
-- **フロンティア法** ([python/frontier.py](python/frontier.py)、[rust/frontier.rs](rust/frontier.rs)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
-- **ビットDP** ([python/bit_dp.py](python/bit_dp.py)、[rust/bit_dp.rs](rust/bit_dp.rs)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
+フロンティア法は、路線を1本ずつ「使う」場合と「使わない」場合に分けて調べます。覚えておくのは、処理済みの路線と未処理の路線の境目にある駅の状態だけです。境目の状態が同じ候補は、最長の1つだけを残します。計算量は全体の駅数ではなく境目の駅数で決まるので、駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
 
-駅が21以上で路線が密に絡む場合は、現実的な時間やメモリで終わらないことがあります。
+多くの駅が互いにつながるなど路線が密に絡む場合は、境目の駅が増えるため、現実的な時間やメモリで終わらないことがあります。
 
 ## Python と Rust の実行時間
 
@@ -97,9 +92,6 @@ flowchart TD
 | JR四国の全駅 | 261 | 262 | 0.127秒 | 0.010秒 | 13倍 |
 | 6×6 の格子 | 36 | 60 | 0.122秒 | 0.009秒 | 13倍 |
 | 8×8 の格子 | 64 | 112 | 1.310秒 | 0.054秒 | 24倍 |
-| 12駅がすべて互いにつながる | 12 | 66 | 0.126秒 | 0.009秒 | 14倍 |
-| 16駅がすべて互いにつながる | 16 | 120 | 1.519秒 | 0.043秒 | 35倍 |
-| 18駅がすべて互いにつながる | 18 | 153 | 8.038秒 | 0.167秒 | 48倍 |
 | 本州のJR線 (分岐駅など) | 281 | 397 | 36.728秒 | 1.759秒 | 21倍 |
 
 - 小さな入力では、差のほとんどが Python 自体の起動時間です。
@@ -139,7 +131,8 @@ python python/tests.py
 cargo test --manifest-path rust/Cargo.toml
 ```
 
-- 乱数で作った小さな路線網 (Python 版は 1,500 個、Rust 版は 3,000 個) で、ビットDP、フロンティア法、総当たりの最長距離が一致することを確かめます。並行する路線、つながっていない路線網、負の距離も含みます。
+- 乱数で作った小さな路線網 (Python 版は 1,500 個、Rust 版は 3,000 個) で、フロンティア法と総当たりの最長距離が一致することを確かめます。並行する路線、つながっていない路線網、負の距離も含みます。
+- 9駅がすべて互いにつながる路線網で、あらかじめ埋め込んだ最長の経路を見つけられることを確かめます。
 - 出力した経路が実在する路線をたどり、途中で同じ駅を通らないことも確かめます。
 
 このほか、本州・四国・北海道・九州のJR線の路線網で、整数計画法で別に求めた最長距離と一致することを開発時に確認しました。
@@ -154,7 +147,6 @@ python/                 Rust 版の対応
   network.py            rust/network.rs
   route.py              rust/route.rs
   frontier.py           rust/frontier.rs
-  bit_dp.py             rust/bit_dp.rs
   tests.py              rust/tests.rs
 ```
 
@@ -162,9 +154,8 @@ python/                 Rust 版の対応
 |---|---|---|
 | 実行入口。標準入力を読んで経路を出す | `python/main.py` | `rust/main.rs` |
 | 入力の読み取りと路線網の組み立て | `python/network.py` | `rust/network.rs` |
-| 最長経路の選択。解法の切り替えも含む | `python/route.py` | `rust/route.rs` |
+| 最長経路の選択 | `python/route.py` | `rust/route.rs` |
 | フロンティア法 | `python/frontier.py` | `rust/frontier.rs` |
-| ビットDP | `python/bit_dp.py` | `rust/bit_dp.rs` |
 | テスト | `python/tests.py` | `rust/tests.rs` |
 
 | 場所 | 内容 |

@@ -1,12 +1,7 @@
 //! 路線網全体から最長の経路を選ぶ。
 
-use crate::network::{connected_components, Component, Graph};
-use crate::{bit_dp, frontier};
-
-/// 駅数がこの値以下ならビットDPも選べる。
-const BIT_DP_LIMIT: usize = 20;
-/// 境目の駅がこの数以下ならフロンティア法が十分速い。
-const NARROW_FRONTIER: usize = 8;
+use crate::frontier;
+use crate::network::{connected_components, Graph};
 
 /// 求めた経路。一周なら `stations` の先頭と末尾が同じ駅になる。
 #[derive(Debug, Clone, PartialEq)]
@@ -59,7 +54,7 @@ pub fn longest_route(graph: &Graph) -> Result<Route, String> {
         }
     }
     for component in connected_components(graph) {
-        let found = solve_component(&component)?;
+        let found = frontier::solve(component.stations.len(), &component.edges)?;
         consider(Candidate {
             dist: found.dist,
             nodes: found
@@ -75,17 +70,6 @@ pub fn longest_route(graph: &Graph) -> Result<Route, String> {
         distance: best.dist,
         stations: nodes.into_iter().map(|v| graph.ids[v]).collect(),
     })
-}
-
-/// 駅数と境目の駅数を見て、速い方の解法で解く。
-fn solve_component(component: &Component) -> Result<Candidate, String> {
-    let n = component.stations.len();
-    let plan = frontier::make_plan(n, &component.edges);
-    if n <= BIT_DP_LIMIT && plan.slots > NARROW_FRONTIER {
-        Ok(bit_dp::solve(n, &component.edges))
-    } else {
-        frontier::solve(n, &component.edges, &plan)
-    }
 }
 
 /// 同じ経路の表し方を1つに決める。

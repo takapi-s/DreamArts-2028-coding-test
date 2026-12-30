@@ -31,15 +31,6 @@ def grid(size):
     return lines
 
 
-def complete(stations):
-    numbers = random.Random(stations)
-    return [
-        (a, b, numbers.uniform(1, 20))
-        for a in range(1, stations + 1)
-        for b in range(a + 1, stations + 1)
-    ]
-
-
 def to_input(lines):
     return "".join(f"{a}, {b}, {length:.3f}\r\n" for a, b, length in lines).encode("ascii")
 
@@ -49,8 +40,6 @@ def default_cases():
     yield "JR四国の全駅", (ROOT / "data" / "shikoku.csv").read_bytes()
     for size in (6, 8):
         yield f"{size}×{size} の格子", to_input(grid(size))
-    for stations in (12, 16, 18):
-        yield f"{stations}駅がすべて互いにつながる", to_input(complete(stations))
 
 
 def build_rust():

@@ -10,21 +10,14 @@
 //! - `network.rs` 入力と路線網
 //! - `route.rs` 最長経路の選択
 //! - `frontier.rs` フロンティア法
-//! - `bit_dp.rs` ビットDP
 //! - `tests.rs` テスト
 
-mod bit_dp;
 mod frontier;
 mod network;
 mod route;
 
 pub use network::{parse_graph, Graph};
 pub use route::{longest_route, Route};
-
-#[cfg(test)]
-pub(crate) use network::{connected_components, Component};
-#[cfg(test)]
-pub(crate) use route::Candidate;
 
 #[cfg(test)]
 mod tests;
