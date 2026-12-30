@@ -1,4 +1,4 @@
-"""python -m unittest で実行する。"""
+"""python python/tests.py で実行する。"""
 
 import random
 import subprocess
@@ -6,11 +6,13 @@ import sys
 import unittest
 from pathlib import Path
 
-from longest_ticket import InputError, bit_dp, frontier, longest_route, parse_network
-from longest_ticket.network import split_components
-from longest_ticket.route import join_edges
+import bit_dp
+import frontier
+from network import InputError, parse_network, split_components
+from route import join_edges, longest_route
 
-ROOT = Path(__file__).resolve().parent.parent
+PYTHON_ROOT = Path(__file__).resolve().parent
+ROOT = PYTHON_ROOT.parent
 SAMPLE = "1, 2, 8.54\r\n2, 3, 3.11\r\n3, 1, 2.19\r\n3, 4, 4\r\n4, 1, 1.4\r\n"
 
 
@@ -167,7 +169,9 @@ class RandomNetworks(RouteTestCase):
 
 class CommandLine(unittest.TestCase):
     def run_main(self, data):
-        return subprocess.run([sys.executable, "-X", "utf8", ROOT / "main.py"], input=data, capture_output=True)
+        return subprocess.run(
+            [sys.executable, "-X", "utf8", PYTHON_ROOT / "main.py"], input=data, capture_output=True
+        )
 
     def test_prints_station_ids_with_crlf(self):
         result = self.run_main(b"\xef\xbb\xbf" + SAMPLE.encode())

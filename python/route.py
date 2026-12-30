@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass
 
-from . import bit_dp, frontier
-from .network import split_components
+import bit_dp
+import frontier
+from network import split_components
 
 # 駅数がこの値以下ならビットDPも選べる。
 BIT_DP_LIMIT = 20

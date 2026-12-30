@@ -56,7 +56,7 @@ def default_cases():
 def build_rust():
     """Rust版をビルドし、実行ファイルの場所を返す。"""
     command = ["cargo", "build", "--release", "--quiet", "--message-format=json"]
-    result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, check=True)
+    result = subprocess.run(command, cwd=ROOT / "rust", stdout=subprocess.PIPE, check=True)
     messages = map(json.loads, result.stdout.splitlines())
     return next(m["executable"] for m in messages if m.get("executable"))
 
@@ -89,7 +89,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=300, help="打ち切るまでの秒数")
     args = parser.parse_args()
 
-    python, rust = [sys.executable, str(ROOT / "main.py")], [build_rust()]
+    python, rust = [sys.executable, str(ROOT / "python" / "main.py")], [build_rust()]
     cases = [(path.stem, path.read_bytes()) for path in args.files] or default_cases()
 
     print("| 路線網 | 駅 | 路線 | Python | Rust | 倍率 |")

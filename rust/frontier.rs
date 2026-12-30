@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
-use crate::Candidate;
+use crate::route::Candidate;
 
 /// 境目の駅の状態。自分自身の番号なら未使用、他の番号なら経路の断片の反対側の端。
 type State<const N: usize> = [u8; N];
