@@ -197,7 +197,7 @@ fn long_line_and_long_loop() {
 
 #[test]
 fn real_network_of_shikoku() {
-    let input = include_str!("../data/shikoku.csv");
+    let input = include_str!("../../data/shikoku.csv");
     let lines: Vec<Line> = input
         .lines()
         .map(|line| {

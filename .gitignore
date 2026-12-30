@@ -1,4 +1,4 @@
-/target
+/rust/target
 **/*.rs.bk
 __pycache__/
 # 課題の配布資料は公開しない。

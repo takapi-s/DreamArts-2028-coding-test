@@ -13,7 +13,7 @@ JR四国の全261駅で、このプログラムが実際に計算している過
 Python 3.10 以降が必要です。外部ライブラリは使っていません。Windows / macOS / Linux を対象にしていて、動作確認は Windows (Python 3.12) で行いました。
 
 ```bash
-python main.py < sample.in
+python python/main.py < sample.in
 ```
 
 PowerShell では `<` が使えないため、`cmd` から実行してください。
@@ -23,7 +23,7 @@ PowerShell では `<` が使えないため、`cmd` から実行してくださ�
 Rust 版も使い方は同じです。Rust 1.88 以降が必要です。
 
 ```bash
-cargo run --release --quiet < sample.in
+cargo run --release --quiet --manifest-path rust/Cargo.toml < sample.in
 ```
 
 ### 例
@@ -82,8 +82,8 @@ flowchart TD
 
 最長経路問題はNP困難で、どんな入力でも速く解ける方法は知られていません。そこで、性質の違う2つの厳密解法を使い分けます。
 
-- **フロンティア法** ([longest_ticket/frontier.py](longest_ticket/frontier.py)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
-- **ビットDP** ([longest_ticket/bit_dp.py](longest_ticket/bit_dp.py)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
+- **フロンティア法** ([python/longest_ticket/frontier.py](python/longest_ticket/frontier.py)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
+- **ビットDP** ([python/longest_ticket/bit_dp.py](python/longest_ticket/bit_dp.py)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
 
 駅が21以上で路線が密に絡む場合は、現実的な時間やメモリで終わらないことがあります。
 
@@ -116,7 +116,7 @@ python tools/benchmark.py
 `data/shikoku.csv` は、国土数値情報から作ったJR四国の全駅のデータです。
 
 ```bash
-python main.py < data/shikoku.csv
+python python/main.py < data/shikoku.csv
 ```
 
 若井から北宇和島、伊予大洲、多度津、高松、佐古、佃を通って窪川に至る、209駅、672.5km の経路になります。駅IDと駅名の対応は `data/shikoku_stations.csv` にあります。
@@ -135,8 +135,8 @@ Windows 以外では、`--font` に日本語を表示できるフォントのフ
 ## テスト
 
 ```bash
-python -m unittest
-cargo test
+python -m unittest discover -s python/tests -t python
+cargo test --manifest-path rust/Cargo.toml
 ```
 
 - 乱数で作った小さな路線網 (Python 版は 1,500 個、Rust 版は 3,000 個) で、ビットDP、フロンティア法、総当たりの最長距離が一致することを確かめます。並行する路線、つながっていない路線網、負の距離も含みます。
@@ -148,8 +148,9 @@ cargo test
 
 | 場所 | 内容 |
 |---|---|
-| `main.py`、`longest_ticket/` | 解答 (Python) |
-| `tests/` | Python 版のテスト |
-| `Cargo.toml`、`src/` | Rust 版とそのテスト |
+| `python/` | 解答 (Python)。`main.py`、`longest_ticket/`、`tests/` |
+| `rust/` | Rust 版とそのテスト。`Cargo.toml`、`src/` |
+| `sample.in` | 課題の例の入力 |
 | `data/` | JR四国の路線データ |
 | `tools/` | 実行時間の比較、アニメーションの作成、路線データの変換 |
+| `docs/` | README 用のアニメーション |
