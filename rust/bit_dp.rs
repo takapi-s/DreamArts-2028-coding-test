@@ -2,7 +2,7 @@
 //!
 //! 駅数 n に対して O(2^n * n^2) 時間、O(2^n * n) メモリ。路線の密度によらない。
 
-use crate::Candidate;
+use crate::route::Candidate;
 
 pub(crate) fn solve(n: usize, edges: &[(usize, usize, f64)]) -> Candidate {
     let mut adj = vec![Vec::new(); n];

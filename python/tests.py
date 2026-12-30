@@ -1,4 +1,4 @@
-"""python python/test_longest_ticket.py で実行する。"""
+"""python python/tests.py で実行する。"""
 
 import random
 import subprocess

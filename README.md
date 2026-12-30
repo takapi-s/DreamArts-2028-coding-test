@@ -82,8 +82,8 @@ flowchart TD
 
 最長経路問題はNP困難で、どんな入力でも速く解ける方法は知られていません。そこで、性質の違う2つの厳密解法を使い分けます。
 
-- **フロンティア法** ([python/frontier.py](python/frontier.py)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
-- **ビットDP** ([python/bit_dp.py](python/bit_dp.py)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
+- **フロンティア法** ([python/frontier.py](python/frontier.py)、[rust/frontier.rs](rust/frontier.rs)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
+- **ビットDP** ([python/bit_dp.py](python/bit_dp.py)、[rust/bit_dp.rs](rust/bit_dp.rs)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
 
 駅が21以上で路線が密に絡む場合は、現実的な時間やメモリで終わらないことがあります。
 
@@ -135,7 +135,7 @@ Windows 以外では、`--font` に日本語を表示できるフォントのフ
 ## テスト
 
 ```bash
-python python/test_longest_ticket.py
+python python/tests.py
 cargo test --manifest-path rust/Cargo.toml
 ```
 
@@ -146,19 +146,31 @@ cargo test --manifest-path rust/Cargo.toml
 
 ## ファイル構成
 
+解答は Python、照合用は Rust です。同じ役割のファイルは、拡張子以外の名前を揃えています。
+
+```text
+python/                 Rust 版の対応
+  main.py               rust/main.rs
+  network.py            rust/network.rs
+  route.py              rust/route.rs
+  frontier.py           rust/frontier.rs
+  bit_dp.py             rust/bit_dp.rs
+  tests.py              rust/tests.rs
+```
+
+| 役割 | Python | Rust |
+|---|---|---|
+| 実行入口。標準入力を読んで経路を出す | `python/main.py` | `rust/main.rs` |
+| 入力の読み取りと路線網の組み立て | `python/network.py` | `rust/network.rs` |
+| 最長経路の選択。解法の切り替えも含む | `python/route.py` | `rust/route.rs` |
+| フロンティア法 | `python/frontier.py` | `rust/frontier.rs` |
+| ビットDP | `python/bit_dp.py` | `rust/bit_dp.rs` |
+| テスト | `python/tests.py` | `rust/tests.rs` |
+
 | 場所 | 内容 |
 |---|---|
-| `python/main.py` | Python 版の実行入口。標準入力を読んで経路を出す |
-| `python/network.py` | 入力の読み取りと路線網の組み立て |
-| `python/route.py` | 最長経路の選択 |
-| `python/frontier.py` | フロンティア法 |
-| `python/bit_dp.py` | ビットDP |
-| `python/test_longest_ticket.py` | Python 版のテスト |
-| `rust/main.rs` | Rust 版の実行入口 |
-| `rust/lib.rs` | Rust 版の本体。入力、路線網、経路選択 |
-| `rust/frontier.rs` | フロンティア法 |
-| `rust/bit_dp.rs` | ビットDP |
-| `rust/tests.rs` | Rust 版のテスト |
+| `rust/lib.rs` | Rust の部品をつなぐ入口。計算そのものは上の各ファイルにある |
+| `rust/Cargo.toml` | Rust 版のビルド設定 |
 | `sample.in` | 課題の例の入力 |
 | `data/` | JR四国の路線データ |
 | `tools/` | 実行時間の比較、アニメーションの作成、路線データの変換 |
