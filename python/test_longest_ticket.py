@@ -1,4 +1,4 @@
-"""python -m unittest discover -s python/tests -t python で実行する。"""
+"""python python/test_longest_ticket.py で実行する。"""
 
 import random
 import subprocess
@@ -11,7 +11,7 @@ import frontier
 from network import InputError, parse_network, split_components
 from route import join_edges, longest_route
 
-PYTHON_ROOT = Path(__file__).resolve().parent.parent
+PYTHON_ROOT = Path(__file__).resolve().parent
 ROOT = PYTHON_ROOT.parent
 SAMPLE = "1, 2, 8.54\r\n2, 3, 3.11\r\n3, 1, 2.19\r\n3, 4, 4\r\n4, 1, 1.4\r\n"
 

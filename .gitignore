@@ -1,3 +1,4 @@
+# cargo のビルド結果
 /rust/target
 **/*.rs.bk
 __pycache__/

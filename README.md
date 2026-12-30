@@ -135,7 +135,7 @@ Windows 以外では、`--font` に日本語を表示できるフォントのフ
 ## テスト
 
 ```bash
-python -m unittest discover -s python/tests -t python
+python python/test_longest_ticket.py
 cargo test --manifest-path rust/Cargo.toml
 ```
 
@@ -153,7 +153,7 @@ cargo test --manifest-path rust/Cargo.toml
 | `python/route.py` | 最長経路の選択 |
 | `python/frontier.py` | フロンティア法 |
 | `python/bit_dp.py` | ビットDP |
-| `python/tests/` | Python 版のテスト |
+| `python/test_longest_ticket.py` | Python 版のテスト |
 | `rust/main.rs` | Rust 版の実行入口 |
 | `rust/lib.rs` | Rust 版の本体。入力、路線網、経路選択 |
 | `rust/frontier.rs` | フロンティア法 |
@@ -163,3 +163,4 @@ cargo test --manifest-path rust/Cargo.toml
 | `data/` | JR四国の路線データ |
 | `tools/` | 実行時間の比較、アニメーションの作成、路線データの変換 |
 | `docs/` | README 用のアニメーション |
+| `rust/target/` | `cargo` が作るビルド結果。ソースではなく、Git にも含めない |
