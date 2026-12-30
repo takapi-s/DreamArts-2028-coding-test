@@ -6,9 +6,10 @@ import sys
 import unittest
 from pathlib import Path
 
-from longest_ticket import InputError, bit_dp, frontier, longest_route, parse_network
-from longest_ticket.network import split_components
-from longest_ticket.route import join_edges
+import bit_dp
+import frontier
+from network import InputError, parse_network, split_components
+from route import join_edges, longest_route
 
 PYTHON_ROOT = Path(__file__).resolve().parent.parent
 ROOT = PYTHON_ROOT.parent

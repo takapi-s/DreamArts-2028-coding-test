@@ -82,8 +82,8 @@ flowchart TD
 
 最長経路問題はNP困難で、どんな入力でも速く解ける方法は知られていません。そこで、性質の違う2つの厳密解法を使い分けます。
 
-- **フロンティア法** ([python/longest_ticket/frontier.py](python/longest_ticket/frontier.py)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
-- **ビットDP** ([python/longest_ticket/bit_dp.py](python/longest_ticket/bit_dp.py)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
+- **フロンティア法** ([python/frontier.py](python/frontier.py)): 処理済みの路線と未処理の路線の境目にある駅の状態だけを覚えます。計算量は全体の駅数ではなく境目の駅数で決まるので、鉄道網のようにまばらな路線網なら駅が多くても解けます。冒頭のアニメーションの青い丸が境目の駅です。
+- **ビットDP** ([python/bit_dp.py](python/bit_dp.py)): 計算量は駅数だけで決まり、路線がどれだけ密でも変わりません。駅が少なく、路線が密な場合に使います。
 
 駅が21以上で路線が密に絡む場合は、現実的な時間やメモリで終わらないことがあります。
 
@@ -148,8 +148,17 @@ cargo test --manifest-path rust/Cargo.toml
 
 | 場所 | 内容 |
 |---|---|
-| `python/` | 解答 (Python)。`main.py`、`longest_ticket/`、`tests/` |
-| `rust/` | Rust 版とそのテスト。`Cargo.toml`、`src/` |
+| `python/main.py` | Python 版の実行入口。標準入力を読んで経路を出す |
+| `python/network.py` | 入力の読み取りと路線網の組み立て |
+| `python/route.py` | 最長経路の選択 |
+| `python/frontier.py` | フロンティア法 |
+| `python/bit_dp.py` | ビットDP |
+| `python/tests/` | Python 版のテスト |
+| `rust/main.rs` | Rust 版の実行入口 |
+| `rust/lib.rs` | Rust 版の本体。入力、路線網、経路選択 |
+| `rust/frontier.rs` | フロンティア法 |
+| `rust/bit_dp.rs` | ビットDP |
+| `rust/tests.rs` | Rust 版のテスト |
 | `sample.in` | 課題の例の入力 |
 | `data/` | JR四国の路線データ |
 | `tools/` | 実行時間の比較、アニメーションの作成、路線データの変換 |

@@ -2,7 +2,8 @@
 
 import sys
 
-from longest_ticket import InputError, longest_route, parse_network
+from network import InputError, parse_network
+from route import longest_route
 
 
 def main():

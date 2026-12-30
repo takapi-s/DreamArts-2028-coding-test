@@ -7,9 +7,12 @@ description = "DreamArts 2028 coding test: longest one-way ticket path"
 
 [dependencies]
 
+[lib]
+path = "lib.rs"
+
 [[bin]]
 name = "longest-ticket"
-path = "src/main.rs"
+path = "main.rs"
 
 [profile.release]
 lto = true

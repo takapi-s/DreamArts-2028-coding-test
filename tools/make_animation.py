@@ -4,7 +4,7 @@
     pip install pillow
     python tools/make_animation.py            # -> docs/shikoku.gif
 
-python/longest_ticket/frontier.py を実際に動かし、路線を調べるたびの状態をそのまま描く。
+python/frontier.py を実際に動かし、路線を調べるたびの状態をそのまま描く。
 """
 
 import argparse
@@ -18,8 +18,9 @@ from PIL import Image, ImageColor, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 
-from longest_ticket import frontier, longest_route, parse_network  # noqa: E402
-from longest_ticket.network import split_components  # noqa: E402
+import frontier  # noqa: E402
+from network import parse_network, split_components  # noqa: E402
+from route import longest_route  # noqa: E402
 
 WIDTH, HEIGHT = 860, 640
 SCALE = 2  # この倍率で描いてから縮め、線を滑らかにする。
