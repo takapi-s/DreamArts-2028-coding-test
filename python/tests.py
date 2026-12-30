@@ -144,8 +144,9 @@ class DenseNetworks(RouteTestCase):
         self.assert_valid(lines, route.length, route.stations)
         self.assertAlmostEqual(route.length, 27.0)
 
-    def test_open_path_in_dense_network(self):
-        lines = [line for line in self.complete_lines(self.PLANTED) if line[:2] != (1, 6)]
+    def test_open_path_in_complete_network(self):
+        # 経路の両端を結ぶ路線を負にして、一周にならないようにする。
+        lines = [(a, b, -10.0 if (a, b) == (1, 6) else w) for a, b, w in self.complete_lines(self.PLANTED)]
         route = solve(to_input(lines))
         self.assert_valid(lines, route.length, route.stations)
         self.assertAlmostEqual(route.length, 24.0)

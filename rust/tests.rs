@@ -263,9 +263,14 @@ fn round_trip_in_complete_network() {
 }
 
 #[test]
-fn open_path_in_dense_network() {
+fn open_path_in_complete_network() {
+    // 経路の両端を結ぶ路線を負にして、一周にならないようにする。
     let mut lines = complete_lines(&PLANTED);
-    lines.retain(|&(a, b, _)| (a, b) != (1, 6));
+    for line in &mut lines {
+        if (line.0, line.1) == (1, 6) {
+            line.2 = -10.0;
+        }
+    }
     let route = solve(&to_input(&lines));
     assert_valid(&lines, &route);
     assert_close(route.distance, 24.0, "");
